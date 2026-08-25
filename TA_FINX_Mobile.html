@@ -1,0 +1,6278 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TA FINX - ระบบจัดการการเงิน</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@latest"></script>
+
+<style>
+
+:root{
+    --bg:#07111f;
+    --bg2:#0b1728;
+    --card:#101f33;
+    --card2:#13263d;
+    --border:#203b59;
+    --text:#f5f8ff;
+    --muted:#91a4bb;
+    --accent:#00d9ff;
+    --accent2:#6c5ce7;
+    --green:#20e3a2;
+    --red:#ff5c7a;
+    --yellow:#ffc857;
+    --shadow:0 15px 40px rgba(0,0,0,.25);
+    --radius:20px;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:Inter,"Segoe UI",Tahoma,Arial,sans-serif;
+    background:
+        radial-gradient(
+            circle at 20% 10%,
+            rgba(0,217,255,.08),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 80% 90%,
+            rgba(108,92,231,.10),
+            transparent 30%
+        ),
+        var(--bg);
+    color:var(--text);
+    min-height:100vh;
+}
+
+
+/* =====================================================
+   WELCOME
+===================================================== */
+
+.welcome{
+    position:fixed;
+    inset:0;
+    z-index:5000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(0,217,255,.12),
+            transparent 35%
+        ),
+        #06101d;
+    transition:1s ease;
+}
+
+.welcome.hide{
+    opacity:0;
+    visibility:hidden;
+    transform:scale(1.08);
+}
+
+.grid-bg{
+    position:absolute;
+    inset:-100px;
+    background-image:
+        linear-gradient(
+            rgba(0,217,255,.05) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(0,217,255,.05) 1px,
+            transparent 1px
+        );
+    background-size:50px 50px;
+    transform:perspective(500px) rotateX(60deg);
+    transform-origin:center bottom;
+    animation:gridMove 12s linear infinite;
+}
+
+@keyframes gridMove{
+    from{
+        background-position:0 0;
+    }
+    to{
+        background-position:0 500px;
+    }
+}
+
+.orb{
+    position:absolute;
+    border-radius:50%;
+    opacity:.5;
+}
+
+.orb1{
+    width:300px;
+    height:300px;
+    background:var(--accent);
+    top:-120px;
+    left:-80px;
+    filter:blur(100px);
+}
+
+.orb2{
+    width:350px;
+    height:350px;
+    background:var(--accent2);
+    right:-150px;
+    bottom:-150px;
+    filter:blur(120px);
+}
+
+.welcome-content{
+    position:relative;
+    z-index:2;
+    text-align:center;
+    max-width:850px;
+    padding:30px;
+    animation:welcomeIn 1.2s ease;
+}
+
+@keyframes welcomeIn{
+    from{
+        opacity:0;
+        transform:translateY(40px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.logo-symbol{
+    width:100px;
+    height:100px;
+    margin:auto;
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:30px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:42px;
+    font-weight:900;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(0,217,255,.2),
+            rgba(108,92,231,.2)
+        );
+    box-shadow:
+        0 0 60px rgba(0,217,255,.18),
+        inset 0 0 30px rgba(255,255,255,.03);
+    animation:logoFloat 3s ease-in-out infinite;
+}
+
+@keyframes logoFloat{
+    0%,100%{
+        transform:translateY(0);
+    }
+    50%{
+        transform:translateY(-10px);
+    }
+}
+
+.welcome h1{
+    margin-top:25px;
+    font-size:clamp(48px,8vw,90px);
+    letter-spacing:8px;
+    background:
+        linear-gradient(
+            90deg,
+            #fff,
+            var(--accent),
+            #fff
+        );
+    -webkit-background-clip:text;
+    color:transparent;
+    background-size:200%;
+    animation:textShine 4s linear infinite;
+}
+
+@keyframes textShine{
+    to{
+        background-position:200%;
+    }
+}
+
+.welcome-sub{
+    color:var(--muted);
+    font-size:18px;
+    margin-top:8px;
+    letter-spacing:2px;
+}
+
+.welcome-description{
+    color:#b7c6d8;
+    margin:25px auto;
+    line-height:1.8;
+    max-width:650px;
+}
+
+.start-btn{
+    border:0;
+    padding:17px 35px;
+    border-radius:15px;
+    font-size:16px;
+    font-weight:800;
+    color:white;
+    cursor:pointer;
+    background:
+        linear-gradient(
+            135deg,
+            var(--accent),
+            var(--accent2)
+        );
+    box-shadow:0 10px 40px rgba(0,217,255,.2);
+    transition:.3s;
+}
+
+.start-btn:hover{
+    transform:translateY(-5px) scale(1.03);
+    box-shadow:0 15px 50px rgba(0,217,255,.35);
+}
+
+.start-btn i{
+    vertical-align:middle;
+    margin-left:8px;
+}
+
+
+/* =====================================================
+   APP
+===================================================== */
+
+.app{
+    display:none;
+    min-height:100vh;
+}
+
+.app.active{
+    display:block;
+    animation:appEnter .8s ease;
+}
+
+@keyframes appEnter{
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
+
+.sidebar{
+    position:fixed;
+    left:0;
+    top:0;
+    bottom:0;
+    width:250px;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(16,31,51,.98),
+            rgba(7,17,31,.98)
+        );
+    border-right:1px solid var(--border);
+    padding:25px 16px;
+    z-index:100;
+    overflow-y:auto;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:5px 10px 25px;
+}
+
+.brand-logo{
+    width:43px;
+    height:43px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:13px;
+    font-weight:900;
+    font-size:18px;
+    background:
+        linear-gradient(
+            135deg,
+            var(--accent),
+            var(--accent2)
+        );
+}
+
+.brand-text{
+    font-weight:900;
+    letter-spacing:2px;
+}
+
+.brand-text small{
+    display:block;
+    color:var(--muted);
+    font-size:9px;
+    letter-spacing:1px;
+    margin-top:3px;
+}
+
+.nav-title{
+    color:#61758d;
+    font-size:11px;
+    padding:15px 12px 8px;
+}
+
+.nav-btn{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    border:0;
+    background:transparent;
+    color:#9eafc2;
+    padding:12px;
+    border-radius:12px;
+    cursor:pointer;
+    text-align:left;
+    margin-bottom:4px;
+    transition:.25s;
+}
+
+.nav-btn:hover{
+    background:rgba(255,255,255,.05);
+    color:white;
+}
+
+.nav-btn.active{
+    color:white;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(0,217,255,.13),
+            rgba(108,92,231,.08)
+        );
+    border-left:3px solid var(--accent);
+}
+
+.nav-btn i{
+    width:19px;
+}
+
+
+/* =====================================================
+   MAIN
+===================================================== */
+
+.main{
+    margin-left:250px;
+    padding:28px;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.page-title h1{
+    font-size:28px;
+}
+
+.page-title p{
+    color:var(--muted);
+    margin-top:5px;
+    font-size:14px;
+}
+
+.top-actions{
+    display:flex;
+    gap:10px;
+}
+
+.icon-btn{
+    width:43px;
+    height:43px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:var(--card);
+    color:var(--text);
+    cursor:pointer;
+    transition:.25s;
+}
+
+.icon-btn:hover{
+    border-color:var(--accent);
+    transform:translateY(-2px);
+}
+
+
+/* =====================================================
+   PAGES
+===================================================== */
+
+.page{
+    display:none;
+}
+
+.page.active{
+    display:block;
+    animation:pageIn .4s ease;
+}
+
+@keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+
+/* =====================================================
+   GRID / CARD
+===================================================== */
+
+.grid{
+    display:grid;
+    gap:18px;
+}
+
+.grid-4{
+    grid-template-columns:repeat(4,1fr);
+}
+
+.grid-3{
+    grid-template-columns:repeat(3,1fr);
+}
+
+.grid-2{
+    grid-template-columns:repeat(2,1fr);
+}
+
+.card{
+    background:
+        linear-gradient(
+            145deg,
+            rgba(16,31,51,.95),
+            rgba(12,27,44,.95)
+        );
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:var(--shadow);
+    transition:.3s;
+}
+
+.card:hover{
+    border-color:var(--accent);
+    transform:translateY(-2px);
+}
+
+.card-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+}
+
+.card-title h3{
+    font-size:16px;
+}
+
+.card-title span{
+    color:var(--muted);
+    font-size:12px;
+}
+
+
+/* =====================================================
+   STAT
+===================================================== */
+
+.stat-card{
+    position:relative;
+    overflow:hidden;
+}
+
+.stat-card::after{
+    content:"";
+    position:absolute;
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    right:-40px;
+    top:-40px;
+    background:var(--accent);
+    opacity:.06;
+}
+
+.stat-label{
+    color:var(--muted);
+    font-size:13px;
+}
+
+.stat-value{
+    font-size:27px;
+    font-weight:800;
+    margin-top:10px;
+}
+
+.stat-icon{
+    width:40px;
+    height:40px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:12px;
+    background:rgba(0,217,255,.1);
+    color:var(--accent);
+    margin-bottom:12px;
+}
+
+.income{
+    color:var(--green);
+}
+
+.expense{
+    color:var(--red);
+}
+
+
+/* =====================================================
+   BUTTON
+===================================================== */
+
+.btn{
+    border:1px solid var(--border);
+    background:var(--card2);
+    color:white;
+    padding:11px 16px;
+    border-radius:11px;
+    cursor:pointer;
+    font-weight:700;
+    transition:.25s;
+}
+
+.btn:hover{
+    border-color:var(--accent);
+}
+
+.btn-primary{
+    border:0;
+    background:
+        linear-gradient(
+            135deg,
+            var(--accent),
+            var(--accent2)
+        );
+}
+
+.btn-danger{
+    color:#ff7d94;
+}
+
+
+/* =====================================================
+   FORM
+===================================================== */
+
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+}
+
+.form-group.full{
+    grid-column:1/-1;
+}
+
+.form-group label{
+    font-size:13px;
+    color:#a9bacd;
+}
+
+input,
+select,
+textarea{
+    width:100%;
+    background:rgba(255,255,255,.035);
+    border:1px solid var(--border);
+    color:white;
+    padding:12px 13px;
+    border-radius:11px;
+    outline:none;
+    font-size:14px;
+    transition:.25s;
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+    border-color:var(--accent);
+    box-shadow:
+        0 0 0 3px rgba(0,217,255,.08);
+}
+
+option{
+    background:#0d1c2e;
+}
+
+
+/* =====================================================
+   TRANSACTIONS
+===================================================== */
+
+.transaction-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.transaction{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px;
+    background:rgba(255,255,255,.025);
+    border:1px solid rgba(255,255,255,.04);
+    border-radius:13px;
+}
+
+.transaction-left{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.transaction-icon{
+    width:40px;
+    height:40px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:11px;
+    background:rgba(0,217,255,.08);
+    color:var(--accent);
+}
+
+.transaction-name{
+    font-weight:700;
+}
+
+.transaction-date{
+    color:var(--muted);
+    font-size:11px;
+    margin-top:3px;
+}
+
+.transaction-right{
+    text-align:right;
+}
+
+.transaction-amount{
+    font-weight:800;
+}
+
+.transaction-actions{
+    display:flex;
+    gap:5px;
+    margin-top:6px;
+}
+
+.small-btn{
+    border:0;
+    background:transparent;
+    color:#8ca0b7;
+    cursor:pointer;
+}
+
+.small-btn:hover{
+    color:white;
+}
+
+
+/* =====================================================
+   FILTER
+===================================================== */
+
+.filters{
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr 1fr;
+    gap:10px;
+    margin-bottom:18px;
+}
+
+
+/* =====================================================
+   PROGRESS
+===================================================== */
+
+.progress{
+    width:100%;
+    height:9px;
+    border-radius:20px;
+    background:#17283d;
+    overflow:hidden;
+    margin-top:12px;
+}
+
+.progress span{
+    display:block;
+    height:100%;
+    background:
+        linear-gradient(
+            90deg,
+            var(--accent),
+            var(--accent2)
+        );
+    border-radius:20px;
+    transition:width .5s;
+}
+
+
+/* =====================================================
+   SCORE
+===================================================== */
+
+.score-box{
+    text-align:center;
+    padding:30px;
+}
+
+.score-circle{
+    width:170px;
+    height:170px;
+    margin:20px auto;
+    border-radius:50%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    border:8px solid var(--accent);
+    box-shadow:0 0 50px rgba(0,217,255,.12);
+}
+
+.score-number{
+    font-size:48px;
+    font-weight:900;
+}
+
+.score-total{
+    color:var(--muted);
+}
+
+
+/* =====================================================
+   GOALS
+===================================================== */
+
+.goal{
+    padding:15px;
+    border:1px solid var(--border);
+    border-radius:15px;
+    background:rgba(255,255,255,.025);
+    margin-bottom:12px;
+}
+
+.goal-top{
+    display:flex;
+    justify-content:space-between;
+}
+
+.goal-name{
+    font-weight:800;
+}
+
+.goal-money{
+    color:var(--muted);
+    font-size:12px;
+    margin-top:5px;
+}
+
+
+/* =====================================================
+   CALENDAR
+===================================================== */
+
+.calendar{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:6px;
+}
+
+.day{
+    min-height:70px;
+    padding:8px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:rgba(255,255,255,.02);
+}
+
+.day-number{
+    font-weight:700;
+}
+
+.day-income{
+    color:var(--green);
+    font-size:10px;
+    margin-top:7px;
+}
+
+.day-expense{
+    color:var(--red);
+    font-size:10px;
+}
+
+
+/* =====================================================
+   THEME
+===================================================== */
+
+.theme-grid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:12px;
+}
+
+.theme-option{
+    padding:15px;
+    border:2px solid var(--border);
+    border-radius:15px;
+    cursor:pointer;
+    text-align:center;
+    transition:.25s;
+}
+
+.theme-option:hover{
+    transform:translateY(-3px);
+}
+
+.theme-option.active{
+    border-color:var(--accent);
+    box-shadow:0 0 20px rgba(0,217,255,.12);
+}
+
+.theme-preview{
+    width:100%;
+    height:55px;
+    border-radius:10px;
+    margin-bottom:8px;
+}
+
+
+/* =====================================================
+   NOTIFICATION
+===================================================== */
+
+.notification{
+    padding:15px;
+    border:1px solid var(--border);
+    border-radius:13px;
+    margin-bottom:10px;
+    background:rgba(255,255,255,.025);
+}
+
+.notification strong{
+    display:block;
+    margin-bottom:5px;
+}
+
+.notification small{
+    color:var(--muted);
+}
+
+
+/* =====================================================
+   EMPTY
+===================================================== */
+
+.empty{
+    text-align:center;
+    padding:50px 20px;
+    color:var(--muted);
+}
+
+.empty i{
+    width:45px;
+    height:45px;
+    margin-bottom:12px;
+    opacity:.6;
+}
+
+.empty h3{
+    color:#c7d3e0;
+    margin-bottom:6px;
+}
+
+
+/* =====================================================
+   MODAL
+===================================================== */
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.65);
+    backdrop-filter:blur(8px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+    padding:20px;
+}
+
+.modal.show{
+    display:flex;
+}
+
+.modal-content{
+    width:min(600px,100%);
+    background:
+        linear-gradient(
+            145deg,
+            #102037,
+            #0a1727
+        );
+    border:1px solid var(--border);
+    border-radius:22px;
+    padding:25px;
+    animation:modalIn .3s ease;
+}
+
+@keyframes modalIn{
+    from{
+        opacity:0;
+        transform:scale(.92);
+    }
+    to{
+        opacity:1;
+        transform:scale(1);
+    }
+}
+
+.modal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+
+/* =====================================================
+   TOAST
+===================================================== */
+
+.toast{
+    position:fixed;
+    right:25px;
+    bottom:25px;
+    padding:15px 20px;
+    border-radius:13px;
+    background:var(--card2);
+    border:1px solid var(--accent);
+    color:white;
+    transform:translateY(100px);
+    opacity:0;
+    transition:.3s;
+    z-index:5000;
+}
+
+.toast.show{
+    transform:translateY(0);
+    opacity:1;
+}
+
+
+/* =====================================================
+   TA FINX — RESPONSIVE MOBILE ENHANCEMENT
+   คงหน้าตา/ระบบ/ธีมเดิม แต่ปรับการจัดวางให้เหมาะกับมือถือ
+===================================================== */
+
+@media (max-width: 800px){
+    html, body{
+        width:100%;
+        max-width:100%;
+        overflow-x:hidden;
+    }
+
+    .app{
+        width:100%;
+        min-width:0;
+    }
+
+    .sidebar{
+        width:min(82vw,300px);
+        max-width:300px;
+        z-index:6000;
+        box-shadow:20px 0 60px rgba(0,0,0,.45);
+    }
+
+    .main{
+        width:100%;
+        min-width:0;
+        margin-left:0;
+        padding:14px 14px 88px;
+    }
+
+    .topbar{
+        position:sticky;
+        top:0;
+        z-index:100;
+        margin:-14px -14px 16px;
+        padding:12px 14px;
+        background:rgba(7,17,31,.88);
+        backdrop-filter:blur(18px);
+        border-bottom:1px solid var(--border);
+        gap:8px;
+    }
+
+    .topbar > div:first-child{
+        min-width:0;
+        flex:1;
+    }
+
+    .topbar h1,
+    .topbar h2,
+    .page-title{
+        font-size:clamp(20px,6vw,28px);
+        line-height:1.15;
+        overflow-wrap:anywhere;
+    }
+
+    .top-actions{
+        gap:6px;
+        flex-shrink:0;
+    }
+
+    .top-actions .btn,
+    .top-actions .primary-btn{
+        min-width:42px;
+    }
+
+    .mobile-menu{
+        display:flex !important;
+        align-items:center;
+        justify-content:center;
+        width:42px;
+        height:42px;
+        padding:0;
+    }
+
+    .grid-4,
+    .grid-3,
+    .grid-2{
+        grid-template-columns:1fr;
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+
+    .filters{
+        grid-template-columns:1fr;
+    }
+
+    .theme-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .card{
+        width:100%;
+        min-width:0;
+        overflow:hidden;
+    }
+
+    .card-title,
+    .section-title,
+    .card-header{
+        gap:8px;
+        flex-wrap:wrap;
+    }
+
+    /* สถิติบนมือถือ: 2 คอลัมน์ กะทัดรัด ไม่ยาวเกิน */
+    .stat-grid,
+    .summary-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:10px;
+    }
+
+    .stat-card{
+        min-width:0;
+        padding:14px;
+    }
+
+    .stat-card .value,
+    .stat-value{
+        font-size:clamp(18px,5vw,25px);
+        overflow-wrap:anywhere;
+    }
+
+    /* ตารางเลื่อนได้เฉพาะภายใน ไม่ดันทั้งหน้า */
+    .table-wrap,
+    .table-container,
+    .data-table-wrapper{
+        width:100%;
+        max-width:100%;
+        overflow-x:auto;
+        -webkit-overflow-scrolling:touch;
+        scrollbar-width:thin;
+    }
+
+    table{
+        min-width:620px;
+    }
+
+    /* กราฟไม่ล้นจอ */
+    .chart-container,
+    .chart-box{
+        width:100%;
+        max-width:100%;
+        min-width:0;
+        height:260px;
+    }
+
+    canvas{
+        max-width:100% !important;
+    }
+
+    /* ปุ่ม/ช่องกรอก แตะง่ายขึ้น */
+    button,
+    .btn,
+    input,
+    select,
+    textarea{
+        min-height:42px;
+    }
+
+    input, select, textarea{
+        font-size:16px; /* ป้องกัน iPhone zoom ตอนกดช่องกรอก */
+    }
+
+    .modal{
+        align-items:flex-end;
+        padding:0;
+    }
+
+    .modal-content,
+    .modal-box,
+    .modal-card{
+        width:100%;
+        max-width:100%;
+        max-height:92vh;
+        overflow-y:auto;
+        border-radius:22px 22px 0 0;
+        padding:18px 15px calc(18px + env(safe-area-inset-bottom));
+    }
+
+    .toast{
+        left:12px;
+        right:12px;
+        bottom:76px;
+        text-align:center;
+    }
+
+    /* เมนูมือถือด้านล่าง ถ้ามีในไฟล์เดิม */
+    .mobile-bottom-nav,
+    .bottom-nav{
+        position:fixed;
+        left:8px;
+        right:8px;
+        bottom:8px;
+        z-index:5500;
+        padding:7px;
+        padding-bottom:calc(7px + env(safe-area-inset-bottom));
+        border:1px solid var(--border);
+        border-radius:18px;
+        background:rgba(10,20,35,.94);
+        backdrop-filter:blur(18px);
+        box-shadow:0 12px 35px rgba(0,0,0,.35);
+    }
+
+    /* กันข้อความยาว เช่น หมวดหมู่/Insight ไม่ให้ดันหน้าจอ */
+    .card,
+    .card *{
+        overflow-wrap:anywhere;
+    }
+
+    .welcome-content{
+        width:100%;
+        padding:22px 18px;
+    }
+
+    .logo-symbol{
+        width:78px;
+        height:78px;
+        border-radius:24px;
+        font-size:34px;
+    }
+}
+
+@media (max-width:500px){
+    .main{
+        padding:10px 10px 86px;
+    }
+
+    .topbar{
+        margin:-10px -10px 14px;
+        padding:10px;
+    }
+
+    .topbar .subtitle,
+    .topbar small{
+        display:none;
+    }
+
+    .grid-4,
+    .grid-3,
+    .grid-2,
+    .stat-grid,
+    .summary-grid{
+        grid-template-columns:1fr;
+        gap:10px;
+    }
+
+    .theme-grid{
+        grid-template-columns:1fr 1fr;
+        gap:8px;
+    }
+
+    .theme-option{
+        min-width:0;
+    }
+
+    .theme-preview{
+        height:58px !important;
+    }
+
+    .card{
+        border-radius:16px;
+        padding:14px;
+    }
+
+    .card-title h3,
+    .section-title h3{
+        font-size:16px;
+    }
+
+    .chart-container,
+    .chart-box{
+        height:230px;
+    }
+
+    .welcome h1{
+        font-size:clamp(34px,12vw,45px);
+        letter-spacing:2px;
+    }
+
+    .welcome-sub{
+        font-size:13px;
+    }
+
+    .welcome-description{
+        font-size:12px;
+        line-height:1.7;
+    }
+
+    .start-btn{
+        width:100%;
+        min-height:48px;
+    }
+
+    .filters > *,
+    .form-grid > *,
+    .form-group{
+        width:100%;
+        min-width:0;
+    }
+
+    .actions,
+    .top-actions{
+        flex-wrap:wrap;
+    }
+
+    /* ให้ปุ่มในกลุ่มแอ็กชันขึ้นบรรทัดได้ */
+    .card-header .actions,
+    .section-header .actions{
+        width:100%;
+    }
+}
+
+@media (max-width:360px){
+    .main{
+        padding-left:8px;
+        padding-right:8px;
+    }
+
+    .topbar{
+        margin-left:-8px;
+        margin-right:-8px;
+        padding-left:8px;
+        padding-right:8px;
+    }
+
+    .theme-grid{
+        grid-template-columns:1fr;
+    }
+
+    .mobile-menu{
+        width:40px;
+        height:40px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+
+<!-- =====================================================
+     หน้าต้อนรับ
+===================================================== -->
+
+<section class="welcome" id="welcome">
+
+    <div class="grid-bg"></div>
+
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <div class="welcome-content">
+
+        <div class="logo-symbol">
+            TA
+        </div>
+
+        <h1>TA FINX</h1>
+
+        <div class="welcome-sub">
+            ระบบจัดการการเงินส่วนบุคคล
+        </div>
+
+        <p class="welcome-description">
+            จัดการรายรับ รายจ่าย เงินออม เป้าหมาย และงบประมาณ
+            ของคุณในระบบเดียว พร้อมแดชบอร์ดและระบบวิเคราะห์ทางการเงิน
+        </p>
+
+        <button class="start-btn" onclick="enterApp()">
+            เริ่มจัดการการเงิน
+            <i data-lucide="arrow-right"></i>
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     APP
+===================================================== -->
+
+<div class="app" id="app">
+
+
+<!-- =====================================================
+     SIDEBAR
+===================================================== -->
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+
+        <div class="brand-logo">
+            TA
+        </div>
+
+        <div class="brand-text">
+            TA FINX
+            <small>ระบบจัดการการเงิน</small>
+        </div>
+
+    </div>
+
+
+    <!-- ภาพรวม -->
+
+    <div class="nav-title">
+        ภาพรวม
+    </div>
+
+    <button
+        class="nav-btn active"
+        data-page="dashboard">
+
+        <i data-lucide="layout-dashboard"></i>
+        แดชบอร์ด
+
+    </button>
+
+
+    <button
+        class="nav-btn"
+        data-page="transactions">
+
+        <i data-lucide="wallet"></i>
+        รายการเงิน
+
+    </button>
+
+
+    <button
+        class="nav-btn"
+        data-page="analytics">
+
+        <i data-lucide="bar-chart-3"></i>
+        วิเคราะห์ข้อมูล
+
+    </button>
+
+
+    <!-- การวางแผน -->
+
+    <div class="nav-title">
+        การวางแผน
+    </div>
+
+    <button
+        class="nav-btn"
+        data-page="goals">
+
+        <i data-lucide="target"></i>
+        เป้าหมายทางการเงิน
+
+    </button>
+
+
+    <button
+        class="nav-btn"
+        data-page="budget">
+
+        <i data-lucide="credit-card"></i>
+        ควบคุมงบประมาณ
+
+    </button>
+
+
+    <!-- เครื่องมือ -->
+
+    <div class="nav-title">
+        เครื่องมือ
+    </div>
+
+    <button
+        class="nav-btn"
+        data-page="calendar">
+
+        <i data-lucide="calendar-days"></i>
+        ปฏิทินการเงิน
+
+    </button>
+
+
+    <button
+        class="nav-btn"
+        data-page="intelligence">
+
+        <i data-lucide="brain"></i>
+        FINX อัจฉริยะ
+
+    </button>
+
+
+    <button
+        class="nav-btn"
+        data-page="achievement">
+
+        <i data-lucide="trophy"></i>
+        ความสำเร็จ
+
+    </button>
+
+
+    <button
+        class="nav-btn"
+        data-page="notification">
+
+        <i data-lucide="bell"></i>
+        การแจ้งเตือน
+
+    </button>
+
+
+    <!-- ปรับแต่ง -->
+
+    <div class="nav-title">
+        ปรับแต่ง
+    </div>
+
+    <button
+        class="nav-btn"
+        data-page="theme">
+
+        <i data-lucide="palette"></i>
+        ธีมและการปรับแต่ง
+
+    </button>
+
+
+    <button
+        class="nav-btn"
+        data-page="export">
+
+        <i data-lucide="download"></i>
+        ศูนย์ส่งออกข้อมูล
+
+    </button>
+
+</aside>
+
+
+<!-- =====================================================
+     MAIN
+===================================================== -->
+
+<main class="main">
+
+
+    <!-- TOPBAR -->
+
+    <div class="topbar">
+
+        <div class="page-title">
+
+            <h1 id="pageTitle">
+                แดชบอร์ด
+            </h1>
+
+            <p id="pageSubtitle">
+                ภาพรวมสถานะทางการเงินของคุณ
+            </p>
+
+        </div>
+
+
+        <div class="top-actions">
+
+            <button
+                class="icon-btn mobile-menu"
+                onclick="toggleSidebar()">
+
+                <i data-lucide="menu"></i>
+
+            </button>
+
+
+            <button
+                class="icon-btn"
+                onclick="showNotifications()">
+
+                <i data-lucide="bell"></i>
+
+            </button>
+
+
+            <button
+                class="icon-btn"
+                onclick="toggleQuickExpense()">
+
+                <i data-lucide="plus"></i>
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+<!-- =====================================================
+     DASHBOARD
+===================================================== -->
+
+<section
+    class="page active"
+    id="dashboard">
+
+    <div class="grid grid-4">
+
+
+        <div class="card stat-card">
+
+            <div class="stat-icon">
+                <i data-lucide="arrow-down-left"></i>
+            </div>
+
+            <div class="stat-label">
+                รายรับ
+            </div>
+
+            <div
+                class="stat-value income"
+                id="totalIncome">
+
+                ฿0.00
+
+            </div>
+
+        </div>
+
+
+        <div class="card stat-card">
+
+            <div class="stat-icon">
+                <i data-lucide="arrow-up-right"></i>
+            </div>
+
+            <div class="stat-label">
+                รายจ่าย
+            </div>
+
+            <div
+                class="stat-value expense"
+                id="totalExpense">
+
+                ฿0.00
+
+            </div>
+
+        </div>
+
+
+        <div class="card stat-card">
+
+            <div class="stat-icon">
+                <i data-lucide="wallet"></i>
+            </div>
+
+            <div class="stat-label">
+                เงินคงเหลือ
+            </div>
+
+            <div
+                class="stat-value"
+                id="balance">
+
+                ฿0.00
+
+            </div>
+
+        </div>
+
+
+        <div class="card stat-card">
+
+            <div class="stat-icon">
+                <i data-lucide="piggy-bank"></i>
+            </div>
+
+            <div class="stat-label">
+                เงินออม
+            </div>
+
+            <div
+                class="stat-value"
+                id="saving">
+
+                ฿0.00
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div style="height:18px"></div>
+
+
+    <div class="grid grid-2">
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <h3>
+                    ภาพรวมรายรับ - รายจ่าย
+                </h3>
+
+                <span>
+                    ภาพรวม
+                </span>
+
+            </div>
+
+            <canvas id="overviewChart"></canvas>
+
+        </div>
+
+
+        <div class="card score-box">
+
+            <div class="card-title">
+
+                <h3>
+                    คะแนนสุขภาพทางการเงิน
+                </h3>
+
+            </div>
+
+
+            <div class="score-circle">
+
+                <div
+                    class="score-number"
+                    id="score">
+
+                    -
+
+                </div>
+
+                <div class="score-total">
+                    / 100
+                </div>
+
+            </div>
+
+
+            <h3 id="scoreText">
+                ยังไม่มีข้อมูล
+            </h3>
+
+
+            <p
+                style="
+                color:var(--muted);
+                margin-top:8px">
+
+                เพิ่มรายการทางการเงิน
+                เพื่อเริ่มวิเคราะห์
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div style="height:18px"></div>
+
+
+    <div class="grid grid-2">
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <h3>
+                    รายการล่าสุด
+                </h3>
+
+                <button
+                    class="btn"
+                    onclick="goPage('transactions')">
+
+                    ดูทั้งหมด
+
+                </button>
+
+            </div>
+
+
+            <div
+                class="transaction-list"
+                id="recentTransactions">
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <h3>
+                    เมนูด่วน
+                </h3>
+
+            </div>
+
+
+            <div class="grid grid-2">
+
+                <button
+                    class="btn btn-primary"
+                    onclick="openTransactionModal('income')">
+
+                    <i data-lucide="plus"></i>
+                    เพิ่มรายรับ
+
+                </button>
+
+
+                <button
+                    class="btn"
+                    onclick="openTransactionModal('expense')">
+
+                    <i data-lucide="minus"></i>
+                    เพิ่มรายจ่าย
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     TRANSACTIONS
+===================================================== -->
+
+<section
+    class="page"
+    id="transactions">
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <h3>
+                จัดการรายการเงิน
+            </h3>
+
+            <button
+                class="btn btn-primary"
+                onclick="openTransactionModal()">
+
+                + เพิ่มรายการ
+
+            </button>
+
+        </div>
+
+
+        <div class="filters">
+
+            <input
+                id="searchInput"
+                placeholder="🔍 ค้นหารายการ..."
+                oninput="renderTransactions()">
+
+
+            <select
+                id="typeFilter"
+                onchange="renderTransactions()">
+
+                <option value="all">
+                    ทุกประเภท
+                </option>
+
+                <option value="income">
+                    รายรับ
+                </option>
+
+                <option value="expense">
+                    รายจ่าย
+                </option>
+
+            </select>
+
+
+            <select
+                id="categoryFilter"
+                onchange="renderTransactions()">
+
+                <option value="all">
+                    ทุกหมวดหมู่
+                </option>
+
+            </select>
+
+
+            <input
+                type="date"
+                id="dateFilter"
+                onchange="renderTransactions()">
+
+        </div>
+
+
+        <div
+            class="transaction-list"
+            id="allTransactions">
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     ANALYTICS
+===================================================== -->
+
+<section
+    class="page"
+    id="analytics">
+
+    <div class="grid grid-2">
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <h3>
+                    รายรับ - รายจ่าย
+                </h3>
+
+            </div>
+
+            <canvas id="analyticsChart"></canvas>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <h3>
+                    ค่าใช้จ่ายตามหมวดหมู่
+                </h3>
+
+            </div>
+
+            <canvas id="categoryChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <div style="height:18px"></div>
+
+
+    <div class="grid grid-3">
+
+
+        <div class="card">
+
+            <div class="stat-label">
+                หมวดที่ใช้จ่ายสูงสุด
+            </div>
+
+            <div
+                class="stat-value"
+                id="topCategory">
+
+                -
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="stat-label">
+                จำนวนรายการ
+            </div>
+
+            <div
+                class="stat-value"
+                id="transactionCount">
+
+                0
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="stat-label">
+                ค่าใช้จ่ายเฉลี่ย
+            </div>
+
+            <div
+                class="stat-value"
+                id="averageExpense">
+
+                ฿0.00
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     GOALS
+===================================================== -->
+
+<section
+    class="page"
+    id="goals">
+
+    <div class="grid grid-2">
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <h3>
+                    เป้าหมายทางการเงิน
+                </h3>
+
+                <button
+                    class="btn btn-primary"
+                    onclick="openGoalModal()">
+
+                    + เพิ่มเป้าหมาย
+
+                </button>
+
+            </div>
+
+
+            <div id="goalList"></div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <h3>
+                    ภาพรวมเป้าหมาย
+                </h3>
+
+            </div>
+
+
+            <div class="empty">
+
+                <i data-lucide="target"></i>
+
+                <h3>
+                    ตั้งเป้าหมายการออม
+                </h3>
+
+                <p>
+                    เริ่มสร้างเป้าหมาย
+                    เพื่อวางแผนการเงิน
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     BUDGET
+===================================================== -->
+
+<section
+    class="page"
+    id="budget">
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <h3>
+                ควบคุมงบประมาณ
+            </h3>
+
+            <button
+                class="btn btn-primary"
+                onclick="openBudgetModal()">
+
+                + ตั้งงบประมาณ
+
+            </button>
+
+        </div>
+
+
+        <div id="budgetList"></div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     CALENDAR
+===================================================== -->
+
+<section
+    class="page"
+    id="calendar">
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <h3>
+                ปฏิทินการเงิน
+            </h3>
+
+            <input
+                type="month"
+                id="calendarMonth"
+                onchange="renderCalendar()">
+
+        </div>
+
+
+        <div
+            class="calendar"
+            id="calendarGrid">
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     INTELLIGENCE
+===================================================== -->
+
+<section
+    class="page"
+    id="intelligence">
+
+    <div class="grid grid-2">
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <h3>
+                    🧠 FINX อัจฉริยะ
+                </h3>
+
+            </div>
+
+            <div id="insights"></div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <h3>
+                    คะแนนสุขภาพทางการเงิน
+                </h3>
+
+            </div>
+
+
+            <div class="score-box">
+
+                <div class="score-circle">
+
+                    <div
+                        class="score-number"
+                        id="score2">
+
+                        -
+
+                    </div>
+
+                    <div class="score-total">
+                        / 100
+                    </div>
+
+                </div>
+
+
+                <h3 id="scoreText2">
+                    ยังไม่มีข้อมูล
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     ACHIEVEMENT
+===================================================== -->
+
+<section
+    class="page"
+    id="achievement">
+
+    <div class="grid grid-3">
+
+
+        <div class="card">
+
+            <div class="stat-icon">
+
+                <i data-lucide="trophy"></i>
+
+            </div>
+
+            <h3>
+                ก้าวแรก
+            </h3>
+
+            <p
+                style="
+                color:var(--muted);
+                margin-top:7px">
+
+                เพิ่มรายการแรกของคุณ
+
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="stat-icon">
+
+                <i data-lucide="piggy-bank"></i>
+
+            </div>
+
+            <h3>
+                นักออม
+            </h3>
+
+            <p
+                style="
+                color:var(--muted);
+                margin-top:7px">
+
+                เริ่มต้นสร้างเงินออม
+
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="stat-icon">
+
+                <i data-lucide="target"></i>
+
+            </div>
+
+            <h3>
+                นักตั้งเป้าหมาย
+            </h3>
+
+            <p
+                style="
+                color:var(--muted);
+                margin-top:7px">
+
+                สร้างเป้าหมายแรก
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     NOTIFICATION
+===================================================== -->
+
+<section
+    class="page"
+    id="notification">
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <h3>
+                ศูนย์การแจ้งเตือน
+            </h3>
+
+        </div>
+
+        <div id="notificationList"></div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     THEME
+===================================================== -->
+
+<section
+    class="page"
+    id="theme">
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <h3>
+                🎨 ธีมและการปรับแต่ง
+            </h3>
+
+        </div>
+
+
+        <p
+            style="
+            color:var(--muted);
+            margin-bottom:18px">
+
+            เปลี่ยนสี Accent และสีกรอบของ Dashboard
+            ได้ตามสไตล์ที่ต้องการ
+
+        </p>
+
+
+        <div class="theme-grid">
+
+
+            <div
+                class="theme-option"
+                onclick="changeTheme('cyber')"
+                data-theme="cyber">
+
+                <div
+                    class="theme-preview"
+                    style="
+                    background:
+                    linear-gradient(
+                        135deg,
+                        #00d9ff,
+                        #6c5ce7
+                    )">
+
+                </div>
+
+                ไซเบอร์
+
+            </div>
+
+
+            <div
+                class="theme-option"
+                onclick="changeTheme('premium')"
+                data-theme="premium">
+
+                <div
+                    class="theme-preview"
+                    style="
+                    background:
+                    linear-gradient(
+                        135deg,
+                        #d4af37,
+                        #8b6914
+                    )">
+
+                </div>
+
+                พรีเมียมทอง
+
+            </div>
+
+
+            <div
+                class="theme-option"
+                onclick="changeTheme('fresh')"
+                data-theme="fresh">
+
+                <div
+                    class="theme-preview"
+                    style="
+                    background:
+                    linear-gradient(
+                        135deg,
+                        #20e3a2,
+                        #0ea5a4
+                    )">
+
+                </div>
+
+                สดใส
+
+            </div>
+
+
+            <div
+                class="theme-option"
+                onclick="changeTheme('sunset')"
+                data-theme="sunset">
+
+                <div
+                    class="theme-preview"
+                    style="
+                    background:
+                    linear-gradient(
+                        135deg,
+                        #ff9966,
+                        #ff5e62
+                    )">
+
+                </div>
+
+                พระอาทิตย์ตก
+
+            </div>
+
+
+            <div
+                class="theme-option"
+                onclick="changeTheme('purple')"
+                data-theme="purple">
+
+                <div
+                    class="theme-preview"
+                    style="
+                    background:
+                    linear-gradient(
+                        135deg,
+                        #a855f7,
+                        #6366f1
+                    )">
+
+                </div>
+
+                ม่วง
+
+            </div>
+
+        </div>
+
+
+        <div style="height:25px"></div>
+
+
+        <div class="form-grid">
+
+
+            <div class="form-group">
+
+                <label>
+                    สีหลักแบบกำหนดเอง
+                </label>
+
+                <input
+                    type="color"
+                    id="accentPicker"
+                    value="#00d9ff"
+                    onchange="customAccent(this.value)">
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    สีกรอบการ์ด
+                </label>
+
+                <input
+                    type="color"
+                    id="borderPicker"
+                    value="#203b59"
+                    onchange="customBorder(this.value)">
+
+            </div>
+
+        </div>
+
+
+        <div style="height:20px"></div>
+
+
+        <div class="grid grid-2">
+
+            <button
+                class="btn"
+                onclick="toggleLightMode()">
+
+                ☀️ / 🌙 เปลี่ยนโหมด
+
+            </button>
+
+
+            <button
+                class="btn btn-danger"
+                onclick="resetTheme()">
+
+                รีเซ็ตธีม
+
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     EXPORT
+===================================================== -->
+
+<section
+    class="page"
+    id="export">
+
+    <div class="grid grid-3">
+
+
+        <div class="card">
+
+            <div class="stat-icon">
+
+                <i data-lucide="file-spreadsheet"></i>
+
+            </div>
+
+            <h3>
+                ส่งออก CSV
+            </h3>
+
+            <p
+                style="
+                color:var(--muted);
+                margin:8px 0 18px">
+
+                ส่งออกรายการทั้งหมดเป็น CSV
+
+            </p>
+
+            <button
+                class="btn btn-primary"
+                onclick="exportCSV()">
+
+                ส่งออก CSV
+
+            </button>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="stat-icon">
+
+                <i data-lucide="file-down"></i>
+
+            </div>
+
+            <h3>
+                ส่งออก JSON
+            </h3>
+
+            <p
+                style="
+                color:var(--muted);
+                margin:8px 0 18px">
+
+                สำรองข้อมูล TA FINX
+
+            </p>
+
+            <button
+                class="btn"
+                onclick="exportJSON()">
+
+                สำรองข้อมูล
+
+            </button>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="stat-icon">
+
+                <i data-lucide="database"></i>
+
+            </div>
+
+            <h3>
+                ข้อมูลในระบบ
+            </h3>
+
+            <p
+                style="
+                color:var(--muted);
+                margin:8px 0"
+                id="exportInfo">
+
+                0 รายการ
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+</main>
+</div>
+
+
+<!-- =====================================================
+     MODAL เพิ่มรายการ
+===================================================== -->
+
+<div
+    class="modal"
+    id="transactionModal">
+
+    <div class="modal-content">
+
+        <div class="modal-head">
+
+            <h2 id="transactionModalTitle">
+                เพิ่มรายการ
+            </h2>
+
+            <button
+                class="icon-btn"
+                onclick="closeModal('transactionModal')">
+
+                ✕
+
+            </button>
+
+        </div>
+
+
+        <form
+            id="transactionForm"
+            onsubmit="saveTransaction(event)">
+
+            <input
+                type="hidden"
+                id="editTransactionId">
+
+
+            <div class="form-grid">
+
+
+                <div class="form-group">
+
+                    <label>
+                        ประเภท
+                    </label>
+
+                    <select id="transactionType">
+
+                        <option value="income">
+                            รายรับ
+                        </option>
+
+                        <option value="expense">
+                            รายจ่าย
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        จำนวนเงิน
+                    </label>
+
+                    <input
+                        type="number"
+                        id="transactionAmount"
+                        min="0"
+                        step="0.01"
+                        required
+                        placeholder="0.00">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        หมวดหมู่
+                    </label>
+
+                    <select
+                        id="transactionCategory"
+                        required>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        วันที่
+                    </label>
+
+                    <input
+                        type="date"
+                        id="transactionDate"
+                        required>
+
+                </div>
+
+
+                <div class="form-group full">
+
+                    <label>
+                        รายละเอียด
+                    </label>
+
+                    <input
+                        type="text"
+                        id="transactionNote"
+                        placeholder="รายละเอียดรายการ">
+
+                </div>
+
+            </div>
+
+
+            <div
+                style="
+                display:flex;
+                justify-content:flex-end;
+                gap:10px;
+                margin-top:20px">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="closeModal('transactionModal')">
+
+                    ยกเลิก
+
+                </button>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-primary">
+
+                    บันทึกข้อมูล
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     GOAL MODAL
+===================================================== -->
+
+<div
+    class="modal"
+    id="goalModal">
+
+    <div class="modal-content">
+
+        <div class="modal-head">
+
+            <h2>
+                เป้าหมายทางการเงิน
+            </h2>
+
+            <button
+                class="icon-btn"
+                onclick="closeModal('goalModal')">
+
+                ✕
+
+            </button>
+
+        </div>
+
+
+        <form onsubmit="saveGoal(event)">
+
+            <div class="form-grid">
+
+
+                <div class="form-group full">
+
+                    <label>
+                        ชื่อเป้าหมาย
+                    </label>
+
+                    <input
+                        id="goalName"
+                        required
+                        placeholder="เช่น ซื้อโน้ตบุ๊ก">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        จำนวนเงินเป้าหมาย
+                    </label>
+
+                    <input
+                        type="number"
+                        id="goalTarget"
+                        min="0"
+                        required
+                        placeholder="0">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        เงินที่มีแล้ว
+                    </label>
+
+                    <input
+                        type="number"
+                        id="goalCurrent"
+                        min="0"
+                        value="0">
+
+                </div>
+
+            </div>
+
+
+            <div
+                style="
+                text-align:right;
+                margin-top:20px">
+
+                <button
+                    class="btn btn-primary">
+
+                    บันทึกเป้าหมาย
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     BUDGET MODAL
+===================================================== -->
+
+<div
+    class="modal"
+    id="budgetModal">
+
+    <div class="modal-content">
+
+        <div class="modal-head">
+
+            <h2>
+                ตั้งงบประมาณ
+            </h2>
+
+            <button
+                class="icon-btn"
+                onclick="closeModal('budgetModal')">
+
+                ✕
+
+            </button>
+
+        </div>
+
+
+        <form onsubmit="saveBudget(event)">
+
+            <div class="form-grid">
+
+
+                <div class="form-group">
+
+                    <label>
+                        หมวดหมู่
+                    </label>
+
+                    <select
+                        id="budgetCategory">
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        งบประมาณ
+                    </label>
+
+                    <input
+                        type="number"
+                        id="budgetAmount"
+                        min="0"
+                        required
+                        placeholder="0">
+
+                </div>
+
+            </div>
+
+
+            <div
+                style="
+                text-align:right;
+                margin-top:20px">
+
+                <button
+                    class="btn btn-primary">
+
+                    บันทึก
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<div
+    class="toast"
+    id="toast">
+</div>
+
+
+<script>
+
+/* =====================================================
+   DATA
+===================================================== */
+
+let transactions =
+    JSON.parse(
+        localStorage.getItem(
+            "tafinx_transactions"
+        )
+    ) || [];
+
+let goals =
+    JSON.parse(
+        localStorage.getItem(
+            "tafinx_goals"
+        )
+    ) || [];
+
+let budgets =
+    JSON.parse(
+        localStorage.getItem(
+            "tafinx_budgets"
+        )
+    ) || [];
+
+
+const categories = {
+
+    "🍜 อาหารและชีวิตประจำวัน":[
+        "อาหาร",
+        "เครื่องดื่ม",
+        "คาเฟ่",
+        "เดลิเวอรี",
+        "ของใช้ประจำวัน",
+        "อาหารสุขภาพ"
+    ],
+
+    "🚗 การเดินทาง":[
+        "รถโดยสาร",
+        "แท็กซี่ / รถรับจ้าง",
+        "น้ำมัน",
+        "ค่าจอดรถ",
+        "ซ่อมรถ",
+        "ค่าเช่ารถ"
+    ],
+
+    "🎓 การศึกษา":[
+        "หนังสือ",
+        "อุปกรณ์การเรียน",
+        "ค่าเรียน",
+        "ค่าสอบ",
+        "ซอฟต์แวร์",
+        "ปริ้น / ถ่ายเอกสาร"
+    ],
+
+    "🏠 บ้านและที่พัก":[
+        "ค่าเช่าที่พัก",
+        "ค่าไฟ",
+        "ค่าน้ำ",
+        "อินเทอร์เน็ต",
+        "โทรศัพท์",
+        "ของใช้ในบ้าน"
+    ],
+
+    "🛍️ Shopping & Lifestyle":[
+        "เสื้อผ้า",
+        "รองเท้า",
+        "กระเป๋า",
+        "เครื่องสำอาง",
+        "อุปกรณ์ไอที",
+        "อุปกรณ์เสริม"
+    ],
+
+    "🎬 Entertainment":[
+        "ดูหนัง",
+        "เพลง",
+        "เกม",
+        "บริการสตรีมมิง",
+        "คอนเสิร์ต",
+        "ท่องเที่ยว"
+    ],
+
+    "❤️ สุขภาพ":[
+        "ยา",
+        "ค่ารักษา",
+        "ทันตกรรม",
+        "ฟิตเนส",
+        "สุขภาพและความงาม"
+    ],
+
+    "🐶 สัตว์เลี้ยง":[
+        "อาหารสัตว์",
+        "ค่ารักษา",
+        "ของเล่น",
+        "อุปกรณ์สัตว์เลี้ยง",
+        "ดูแลสัตว์เลี้ยง"
+    ],
+
+    "🎁 สังคมและครอบครัว":[
+        "ของขวัญ",
+        "วันเกิด",
+        "ดอกไม้",
+        "ครอบครัว",
+        "บริจาค",
+        "งานสังคม"
+    ],
+
+    "💳 การเงิน":[
+        "ค่าธรรมเนียม",
+        "ค่าธนาคาร",
+        "ค่าบริการ",
+        "การโอนเงิน"
+    ],
+
+    "✨ อื่นๆ":[
+        "สร้างหมวดหมู่เอง"
+    ]
+
+};
+
+
+/* =====================================================
+   INIT
+===================================================== */
+
+window.addEventListener(
+    "load",
+    ()=>{
+
+        setupCategories();
+        loadTheme();
+        setupNavigation();
+        setDefaultDate();
+        updateAll();
+
+        lucide.createIcons();
+
+    }
+);
+
+
+/* =====================================================
+   ENTER APP
+===================================================== */
+
+function enterApp(){
+
+    const welcome =
+        document.getElementById(
+            "welcome"
+        );
+
+    welcome.classList.add("hide");
+
+    setTimeout(
+        ()=>{
+
+            welcome.style.display="none";
+
+            document
+                .getElementById("app")
+                .classList.add("active");
+
+            lucide.createIcons();
+
+            showToast(
+                "ยินดีต้อนรับเข้าสู่ TA FINX 💎"
+            );
+
+        },
+        700
+    );
+}
+
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+
+function setupNavigation(){
+
+    document
+        .querySelectorAll(".nav-btn")
+        .forEach(
+            btn=>{
+
+                btn.addEventListener(
+                    "click",
+                    ()=>{
+
+                        const page =
+                            btn.dataset.page;
+
+                        goPage(page);
+
+                        document
+                            .querySelectorAll(
+                                ".nav-btn"
+                            )
+                            .forEach(
+                                b=>
+                                b.classList.remove(
+                                    "active"
+                                )
+                            );
+
+                        btn.classList.add(
+                            "active"
+                        );
+
+                    }
+                );
+
+            }
+        );
+}
+
+
+function goPage(page){
+
+    document
+        .querySelectorAll(".page")
+        .forEach(
+            p=>
+            p.classList.remove(
+                "active"
+            )
+        );
+
+    const target =
+        document.getElementById(page);
+
+    if(target){
+        target.classList.add("active");
+    }
+
+
+    const titles={
+
+        dashboard:[
+            "แดชบอร์ด",
+            "ภาพรวมสถานะทางการเงินของคุณ"
+        ],
+
+        transactions:[
+            "รายการเงิน",
+            "จัดการรายรับและรายจ่าย"
+        ],
+
+        analytics:[
+            "วิเคราะห์ข้อมูล",
+            "วิเคราะห์ข้อมูลทางการเงิน"
+        ],
+
+        goals:[
+            "เป้าหมายทางการเงิน",
+            "จัดการเป้าหมายการออม"
+        ],
+
+        budget:[
+            "ควบคุมงบประมาณ",
+            "ควบคุมและติดตามงบประมาณ"
+        ],
+
+        calendar:[
+            "ปฏิทินการเงิน",
+            "ดูรายการรายรับและรายจ่ายตามวันที่"
+        ],
+
+        intelligence:[
+            "FINX อัจฉริยะ",
+            "ระบบวิเคราะห์และให้คำแนะนำทางการเงิน"
+        ],
+
+        achievement:[
+            "ความสำเร็จ",
+            "ติดตามความสำเร็จด้านการเงินของคุณ"
+        ],
+
+        notification:[
+            "การแจ้งเตือน",
+            "ศูนย์การแจ้งเตือนทางการเงิน"
+        ],
+
+        theme:[
+            "ธีมและการปรับแต่ง",
+            "ปรับแต่งหน้าตาของ TA FINX"
+        ],
+
+        export:[
+            "ศูนย์ส่งออกข้อมูล",
+            "ส่งออกและสำรองข้อมูลของคุณ"
+        ]
+
+    };
+
+
+    if(titles[page]){
+
+        document
+            .getElementById("pageTitle")
+            .textContent =
+            titles[page][0];
+
+        document
+            .getElementById("pageSubtitle")
+            .textContent =
+            titles[page][1];
+
+    }
+
+
+    if(page==="analytics")
+        setTimeout(
+            renderCharts,
+            100
+        );
+
+    if(page==="calendar")
+        renderCalendar();
+
+    if(page==="intelligence")
+        renderInsights();
+
+    if(page==="goals")
+        renderGoals();
+
+    if(page==="budget")
+        renderBudgets();
+
+    if(page==="notification")
+        renderNotifications();
+
+    if(page==="export")
+        updateExportInfo();
+
+
+    document
+        .getElementById("sidebar")
+        .classList.remove("open");
+
+}
+
+
+function toggleSidebar(){
+
+    document
+        .getElementById("sidebar")
+        .classList.toggle("open");
+
+}
+
+
+/* =====================================================
+   CATEGORIES
+===================================================== */
+
+function setupCategories(){
+
+    const all=[];
+
+    Object.values(categories)
+        .forEach(
+            list=>{
+
+                list.forEach(
+                    c=>{
+
+                        if(!all.includes(c)){
+                            all.push(c);
+                        }
+
+                    }
+                );
+
+            }
+        );
+
+
+    const transactionSelect =
+        document.getElementById(
+            "transactionCategory"
+        );
+
+    transactionSelect.innerHTML =
+        all.map(
+            c=>
+            `<option value="${escapeHTML(c)}">
+                ${escapeHTML(c)}
+            </option>`
+        ).join("");
+
+
+    const filter =
+        document.getElementById(
+            "categoryFilter"
+        );
+
+    filter.innerHTML =
+        `<option value="all">
+            ทุกหมวดหมู่
+        </option>`+
+        all.map(
+            c=>
+            `<option value="${escapeHTML(c)}">
+                ${escapeHTML(c)}
+            </option>`
+        ).join("");
+
+
+    const budget =
+        document.getElementById(
+            "budgetCategory"
+        );
+
+    budget.innerHTML =
+        all.map(
+            c=>
+            `<option value="${escapeHTML(c)}">
+                ${escapeHTML(c)}
+            </option>`
+        ).join("");
+
+}
+
+
+/* =====================================================
+   DATE
+===================================================== */
+
+function setDefaultDate(){
+
+    const today =
+        new Date()
+            .toISOString()
+            .split("T")[0];
+
+    document
+        .getElementById(
+            "transactionDate"
+        )
+        .value = today;
+
+
+    const now =
+        new Date();
+
+    document
+        .getElementById(
+            "calendarMonth"
+        )
+        .value =
+        now.toISOString()
+            .slice(0,7);
+
+}
+
+
+/* =====================================================
+   TRANSACTION MODAL
+===================================================== */
+
+function openTransactionModal(type){
+
+    const form =
+        document.getElementById(
+            "transactionForm"
+        );
+
+    form.reset();
+
+
+    document
+        .getElementById(
+            "editTransactionId"
+        )
+        .value="";
+
+
+    if(type){
+
+        document
+            .getElementById(
+                "transactionType"
+            )
+            .value=type;
+
+    }
+
+
+    setDefaultDate();
+
+
+    document
+        .getElementById(
+            "transactionModalTitle"
+        )
+        .textContent =
+        "เพิ่มรายการ";
+
+
+    document
+        .getElementById(
+            "transactionModal"
+        )
+        .classList.add("show");
+
+}
+
+
+function toggleQuickExpense(){
+
+    openTransactionModal(
+        "expense"
+    );
+
+}
+
+
+function closeModal(id){
+
+    document
+        .getElementById(id)
+        .classList.remove("show");
+
+}
+
+
+/* =====================================================
+   SAVE TRANSACTION
+===================================================== */
+
+function saveTransaction(e){
+
+    e.preventDefault();
+
+
+    const id =
+        document
+            .getElementById(
+                "editTransactionId"
+            )
+            .value;
+
+
+    const data={
+
+        id:
+            id ||
+            Date.now().toString(),
+
+        type:
+            document
+                .getElementById(
+                    "transactionType"
+                )
+                .value,
+
+        amount:
+            Number(
+                document
+                    .getElementById(
+                        "transactionAmount"
+                    )
+                    .value
+            ),
+
+        category:
+            document
+                .getElementById(
+                    "transactionCategory"
+                )
+                .value,
+
+        date:
+            document
+                .getElementById(
+                    "transactionDate"
+                )
+                .value,
+
+        note:
+            document
+                .getElementById(
+                    "transactionNote"
+                )
+                .value
+                .trim()
+
+    };
+
+
+    if(
+        !data.amount ||
+        data.amount<=0
+    ){
+
+        showToast(
+            "กรุณากรอกจำนวนเงิน"
+        );
+
+        return;
+
+    }
+
+
+    if(id){
+
+        const index =
+            transactions.findIndex(
+                x=>x.id===id
+            );
+
+        if(index!==-1){
+            transactions[index]=data;
+        }
+
+        showToast(
+            "แก้ไขรายการเรียบร้อย"
+        );
+
+    }else{
+
+        transactions.push(data);
+
+        showToast(
+            "บันทึกรายการเรียบร้อย"
+        );
+
+    }
+
+
+    saveData();
+
+    closeModal(
+        "transactionModal"
+    );
+
+    updateAll();
+
+}
+
+
+/* =====================================================
+   EDIT
+===================================================== */
+
+function editTransaction(id){
+
+    const item =
+        transactions.find(
+            x=>x.id===id
+        );
+
+    if(!item)return;
+
+
+    document
+        .getElementById(
+            "editTransactionId"
+        )
+        .value =
+        item.id;
+
+
+    document
+        .getElementById(
+            "transactionType"
+        )
+        .value =
+        item.type;
+
+
+    document
+        .getElementById(
+            "transactionAmount"
+        )
+        .value =
+        item.amount;
+
+
+    document
+        .getElementById(
+            "transactionCategory"
+        )
+        .value =
+        item.category;
+
+
+    document
+        .getElementById(
+            "transactionDate"
+        )
+        .value =
+        item.date;
+
+
+    document
+        .getElementById(
+            "transactionNote"
+        )
+        .value =
+        item.note || "";
+
+
+    document
+        .getElementById(
+            "transactionModalTitle"
+        )
+        .textContent =
+        "แก้ไขรายการ";
+
+
+    document
+        .getElementById(
+            "transactionModal"
+        )
+        .classList.add("show");
+
+}
+
+
+/* =====================================================
+   DELETE
+===================================================== */
+
+function deleteTransaction(id){
+
+    if(
+        !confirm(
+            "ต้องการลบรายการนี้หรือไม่?"
+        )
+    ){
+        return;
+    }
+
+
+    transactions =
+        transactions.filter(
+            x=>x.id!==id
+        );
+
+
+    saveData();
+
+    updateAll();
+
+    showToast(
+        "ลบรายการแล้ว"
+    );
+
+}
+
+
+/* =====================================================
+   TRANSACTION RENDER
+===================================================== */
+
+function renderTransactions(){
+
+    const container =
+        document.getElementById(
+            "allTransactions"
+        );
+
+
+    const search =
+        (
+            document
+                .getElementById(
+                    "searchInput"
+                )
+                .value || ""
+        ).toLowerCase();
+
+
+    const type =
+        document
+            .getElementById(
+                "typeFilter"
+            )
+            .value;
+
+
+    const category =
+        document
+            .getElementById(
+                "categoryFilter"
+            )
+            .value;
+
+
+    const date =
+        document
+            .getElementById(
+                "dateFilter"
+            )
+            .value;
+
+
+    let list =
+        transactions.filter(
+            item=>{
+
+                const text =
+                    (
+                        item.note+
+                        " "+
+                        item.category
+                    )
+                    .toLowerCase();
+
+
+                return(
+                    text.includes(search)&&
+                    (
+                        type==="all"||
+                        item.type===type
+                    )&&
+                    (
+                        category==="all"||
+                        item.category===category
+                    )&&
+                    (
+                        !date||
+                        item.date===date
+                    )
+                );
+
+            }
+        );
+
+
+    list.sort(
+        (a,b)=>
+        new Date(b.date)-
+        new Date(a.date)
+    );
+
+
+    if(!list.length){
+
+        container.innerHTML =
+            emptyState(
+                "inbox",
+                "ยังไม่มีรายการ",
+                "รายการที่คุณบันทึกจะแสดงที่นี่"
+            );
+
+        lucide.createIcons();
+
+        return;
+
+    }
+
+
+    container.innerHTML =
+        list
+            .map(
+                transactionHTML
+            )
+            .join("");
+
+
+    lucide.createIcons();
+
+}
+
+
+function transactionHTML(item){
+
+    const sign =
+        item.type==="income"
+        ? "+"
+        : "-";
+
+
+    const color =
+        item.type==="income"
+        ? "income"
+        : "expense";
+
+
+    return `
+
+    <div class="transaction">
+
+        <div class="transaction-left">
+
+            <div class="transaction-icon">
+
+                <i data-lucide="${
+                    item.type==="income"
+                    ? "arrow-down-left"
+                    : "arrow-up-right"
+                }"></i>
+
+            </div>
+
+
+            <div>
+
+                <div class="transaction-name">
+
+                    ${escapeHTML(
+                        item.note ||
+                        item.category
+                    )}
+
+                </div>
+
+
+                <div class="transaction-date">
+
+                    ${escapeHTML(item.date)}
+                    •
+                    ${escapeHTML(item.category)}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="transaction-right">
+
+            <div
+                class="transaction-amount ${color}">
+
+                ${sign}${money(item.amount)}
+
+            </div>
+
+
+            <div class="transaction-actions">
+
+                <button
+                    class="small-btn"
+                    onclick="editTransaction('${item.id}')">
+
+                    แก้ไข
+
+                </button>
+
+
+                <button
+                    class="small-btn"
+                    onclick="deleteTransaction('${item.id}')">
+
+                    ลบ
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    `;
+
+}
+
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+function updateDashboard(){
+
+    const income =
+        transactions
+            .filter(
+                x=>x.type==="income"
+            )
+            .reduce(
+                (sum,x)=>
+                sum+x.amount,
+                0
+            );
+
+
+    const expense =
+        transactions
+            .filter(
+                x=>x.type==="expense"
+            )
+            .reduce(
+                (sum,x)=>
+                sum+x.amount,
+                0
+            );
+
+
+    const balance =
+        income-expense;
+
+
+    document
+        .getElementById(
+            "totalIncome"
+        )
+        .textContent =
+        money(income);
+
+
+    document
+        .getElementById(
+            "totalExpense"
+        )
+        .textContent =
+        money(expense);
+
+
+    document
+        .getElementById(
+            "balance"
+        )
+        .textContent =
+        money(balance);
+
+
+    const saving =
+        Math.max(
+            balance,
+            0
+        );
+
+
+    document
+        .getElementById(
+            "saving"
+        )
+        .textContent =
+        money(saving);
+
+
+    const score =
+        calculateScore(
+            income,
+            expense
+        );
+
+
+    document
+        .getElementById(
+            "score"
+        )
+        .textContent =
+        transactions.length
+        ? score
+        : "-";
+
+
+    document
+        .getElementById(
+            "scoreText"
+        )
+        .textContent =
+        transactions.length
+        ? scoreText(score)
+        : "ยังไม่มีข้อมูล";
+
+
+    const recent =
+        document.getElementById(
+            "recentTransactions"
+        );
+
+
+    const list =
+        [...transactions]
+            .sort(
+                (a,b)=>
+                new Date(b.date)-
+                new Date(a.date)
+            )
+            .slice(0,5);
+
+
+    if(!list.length){
+
+        recent.innerHTML =
+            emptyState(
+                "wallet",
+                "ยังไม่มีข้อมูล",
+                "เพิ่มรายรับหรือรายจ่ายเพื่อเริ่มต้น"
+            );
+
+    }else{
+
+        recent.innerHTML =
+            list
+                .map(
+                    transactionHTML
+                )
+                .join("");
+
+    }
+
+
+    lucide.createIcons();
+
+    renderCharts();
+
+}
+
+
+/* =====================================================
+   SCORE
+===================================================== */
+
+function calculateScore(
+    income,
+    expense
+){
+
+    if(!transactions.length)
+        return 0;
+
+
+    if(income<=0)
+        return expense>0
+            ? 10
+            : 50;
+
+
+    const ratio =
+        (
+            income-expense
+        ) / income;
+
+
+    let score =
+        50+(ratio*50);
+
+
+    return Math.round(
+        Math.max(
+            0,
+            Math.min(
+                100,
+                score
+            )
+        )
+    );
+
+}
+
+
+function scoreText(score){
+
+    if(score>=85)
+        return "ดีเยี่ยม";
+
+    if(score>=70)
+        return "ดี";
+
+    if(score>=50)
+        return "ปานกลาง";
+
+    if(score>=30)
+        return "ควรระวัง";
+
+    return "ควรปรับปรุง";
+
+}
+
+
+/* =====================================================
+   CHARTS
+===================================================== */
+
+let overviewChart=null;
+let analyticsChart=null;
+let categoryChart=null;
+
+
+function renderCharts(){
+
+    const income =
+        transactions
+            .filter(
+                x=>x.type==="income"
+            )
+            .reduce(
+                (s,x)=>
+                s+x.amount,
+                0
+            );
+
+
+    const expense =
+        transactions
+            .filter(
+                x=>x.type==="expense"
+            )
+            .reduce(
+                (s,x)=>
+                s+x.amount,
+                0
+            );
+
+
+    const ctx =
+        document.getElementById(
+            "overviewChart"
+        );
+
+
+    if(ctx){
+
+        if(overviewChart)
+            overviewChart.destroy();
+
+
+        overviewChart =
+            new Chart(
+                ctx,
+                {
+
+                    type:"doughnut",
+
+                    data:{
+
+                        labels:[
+                            "รายรับ",
+                            "รายจ่าย"
+                        ],
+
+                        datasets:[{
+
+                            data:[
+                                income,
+                                expense
+                            ],
+
+                            backgroundColor:[
+                                "#20e3a2",
+                                "#ff5c7a"
+                            ],
+
+                            borderWidth:0
+
+                        }]
+
+                    },
+
+                    options:{
+
+                        responsive:true,
+
+                        plugins:{
+
+                            legend:{
+
+                                labels:{
+                                    color:"#a9bacd"
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+    }
+
+
+    const ctx2 =
+        document.getElementById(
+            "analyticsChart"
+        );
+
+
+    if(ctx2){
+
+        if(analyticsChart)
+            analyticsChart.destroy();
+
+
+        const dates =
+            [...new Set(
+                transactions.map(
+                    x=>x.date
+                )
+            )].sort();
+
+
+        analyticsChart =
+            new Chart(
+                ctx2,
+                {
+
+                    type:"line",
+
+                    data:{
+
+                        labels:dates,
+
+                        datasets:[
+
+                            {
+
+                                label:"รายรับ",
+
+                                data:
+                                    dates.map(
+                                        d=>
+                                        transactions
+                                            .filter(
+                                                x=>
+                                                x.date===d &&
+                                                x.type==="income"
+                                            )
+                                            .reduce(
+                                                (s,x)=>
+                                                s+x.amount,
+                                                0
+                                            )
+                                    ),
+
+                                borderColor:
+                                    "#20e3a2",
+
+                                tension:.4
+
+                            },
+
+
+                            {
+
+                                label:"รายจ่าย",
+
+                                data:
+                                    dates.map(
+                                        d=>
+                                        transactions
+                                            .filter(
+                                                x=>
+                                                x.date===d &&
+                                                x.type==="expense"
+                                            )
+                                            .reduce(
+                                                (s,x)=>
+                                                s+x.amount,
+                                                0
+                                            )
+                                    ),
+
+                                borderColor:
+                                    "#ff5c7a",
+
+                                tension:.4
+
+                            }
+
+                        ]
+
+                    },
+
+                    options:{
+
+                        responsive:true,
+
+                        scales:{
+
+                            x:{
+
+                                ticks:{
+                                    color:"#91a4bb"
+                                }
+
+                            },
+
+                            y:{
+
+                                ticks:{
+                                    color:"#91a4bb"
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+    }
+
+
+    const ctx3 =
+        document.getElementById(
+            "categoryChart"
+        );
+
+
+    if(ctx3){
+
+        if(categoryChart)
+            categoryChart.destroy();
+
+
+        const map={};
+
+
+        transactions
+            .filter(
+                x=>x.type==="expense"
+            )
+            .forEach(
+                x=>{
+
+                    map[x.category] =
+                        (map[x.category]||0)+
+                        x.amount;
+
+                }
+            );
+
+
+        categoryChart =
+            new Chart(
+                ctx3,
+                {
+
+                    type:"bar",
+
+                    data:{
+
+                        labels:
+                            Object.keys(map),
+
+                        datasets:[{
+
+                            label:
+                                "ค่าใช้จ่าย",
+
+                            data:
+                                Object.values(map),
+
+                            backgroundColor:
+                                "rgba(0,217,255,.5)",
+
+                            borderColor:
+                                "#00d9ff",
+
+                            borderWidth:1
+
+                        }]
+
+                    },
+
+                    options:{
+
+                        responsive:true,
+
+                        scales:{
+
+                            x:{
+
+                                ticks:{
+                                    color:"#91a4bb"
+                                }
+
+                            },
+
+                            y:{
+
+                                ticks:{
+                                    color:"#91a4bb"
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+    }
+
+}
+
+
+/* =====================================================
+   ANALYTICS
+===================================================== */
+
+function updateAnalytics(){
+
+    const expenses =
+        transactions.filter(
+            x=>x.type==="expense"
+        );
+
+
+    const map={};
+
+
+    expenses.forEach(
+        x=>{
+
+            map[x.category] =
+                (map[x.category]||0)+
+                x.amount;
+
+        }
+    );
+
+
+    const top =
+        Object.entries(map)
+            .sort(
+                (a,b)=>
+                b[1]-a[1]
+            )[0];
+
+
+    document
+        .getElementById(
+            "topCategory"
+        )
+        .textContent =
+        top
+        ? top[0]
+        : "-";
+
+
+    document
+        .getElementById(
+            "transactionCount"
+        )
+        .textContent =
+        transactions.length;
+
+
+    const total =
+        expenses.reduce(
+            (s,x)=>
+            s+x.amount,
+            0
+        );
+
+
+    const average =
+        expenses.length
+        ? total/expenses.length
+        : 0;
+
+
+    document
+        .getElementById(
+            "averageExpense"
+        )
+        .textContent =
+        money(average);
+
+}
+
+
+/* =====================================================
+   GOALS
+===================================================== */
+
+function openGoalModal(){
+
+    document
+        .getElementById(
+            "goalModal"
+        )
+        .classList.add("show");
+
+}
+
+
+function saveGoal(e){
+
+    e.preventDefault();
+
+
+    const goal={
+
+        id:
+            Date.now().toString(),
+
+        name:
+            document
+                .getElementById(
+                    "goalName"
+                )
+                .value,
+
+        target:
+            Number(
+                document
+                    .getElementById(
+                        "goalTarget"
+                    )
+                    .value
+            ),
+
+        current:
+            Number(
+                document
+                    .getElementById(
+                        "goalCurrent"
+                    )
+                    .value
+            )
+
+    };
+
+
+    goals.push(goal);
+
+    saveData();
+
+    closeModal(
+        "goalModal"
+    );
+
+    renderGoals();
+
+    showToast(
+        "สร้างเป้าหมายแล้ว"
+    );
+
+}
+
+
+function renderGoals(){
+
+    const container =
+        document.getElementById(
+            "goalList"
+        );
+
+
+    if(!goals.length){
+
+        container.innerHTML =
+            emptyState(
+                "target",
+                "ยังไม่มีเป้าหมาย",
+                "เพิ่มเป้าหมายการออมของคุณ"
+            );
+
+        lucide.createIcons();
+
+        return;
+
+    }
+
+
+    container.innerHTML =
+        goals
+            .map(
+                goal=>{
+
+                    const percent =
+                        goal.target
+                        ? Math.min(
+                            100,
+                            (
+                                goal.current/
+                                goal.target
+                            )*100
+                        )
+                        : 0;
+
+
+                    return `
+
+                    <div class="goal">
+
+                        <div class="goal-top">
+
+                            <div class="goal-name">
+
+                                ${escapeHTML(
+                                    goal.name
+                                )}
+
+                            </div>
+
+
+                            <button
+                                class="small-btn"
+                                onclick="deleteGoal('${goal.id}')">
+
+                                ลบ
+
+                            </button>
+
+                        </div>
+
+
+                        <div class="goal-money">
+
+                            ${money(goal.current)}
+                            /
+                            ${money(goal.target)}
+
+                        </div>
+
+
+                        <div class="progress">
+
+                            <span
+                                style="
+                                width:${percent}%">
+                            </span>
+
+                        </div>
+
+
+                        <div
+                            style="
+                            color:var(--muted);
+                            font-size:11px;
+                            margin-top:7px">
+
+                            ${percent.toFixed(0)}%
+
+                        </div>
+
+                    </div>
+
+                    `;
+
+                }
+            )
+            .join("");
+
+}
+
+
+function deleteGoal(id){
+
+    goals =
+        goals.filter(
+            x=>x.id!==id
+        );
+
+
+    saveData();
+
+    renderGoals();
+
+}
+
+
+/* =====================================================
+   BUDGET
+===================================================== */
+
+function openBudgetModal(){
+
+    document
+        .getElementById(
+            "budgetModal"
+        )
+        .classList.add("show");
+
+}
+
+
+function saveBudget(e){
+
+    e.preventDefault();
+
+
+    const category =
+        document
+            .getElementById(
+                "budgetCategory"
+            )
+            .value;
+
+
+    const amount =
+        Number(
+            document
+                .getElementById(
+                    "budgetAmount"
+                )
+                .value
+        );
+
+
+    budgets =
+        budgets.filter(
+            x=>
+            x.category!==category
+        );
+
+
+    budgets.push({
+
+        id:
+            Date.now().toString(),
+
+        category,
+
+        amount
+
+    });
+
+
+    saveData();
+
+    closeModal(
+        "budgetModal"
+    );
+
+    renderBudgets();
+
+    showToast(
+        "ตั้งงบประมาณแล้ว"
+    );
+
+}
+
+
+function renderBudgets(){
+
+    const container =
+        document.getElementById(
+            "budgetList"
+        );
+
+
+    if(!budgets.length){
+
+        container.innerHTML =
+            emptyState(
+                "credit-card",
+                "ยังไม่มีงบประมาณ",
+                "ตั้งงบประมาณแยกตามหมวดหมู่"
+            );
+
+        lucide.createIcons();
+
+        return;
+
+    }
+
+
+    container.innerHTML =
+        budgets
+            .map(
+                b=>{
+
+                    const used =
+                        transactions
+                            .filter(
+                                x=>
+                                x.type==="expense" &&
+                                x.category===b.category
+                            )
+                            .reduce(
+                                (s,x)=>
+                                s+x.amount,
+                                0
+                            );
+
+
+                    const percent =
+                        b.amount
+                        ? Math.min(
+                            100,
+                            used/b.amount*100
+                        )
+                        : 0;
+
+
+                    return `
+
+                    <div class="goal">
+
+                        <div class="goal-top">
+
+                            <div class="goal-name">
+
+                                ${escapeHTML(
+                                    b.category
+                                )}
+
+                            </div>
+
+
+                            <button
+                                class="small-btn"
+                                onclick="deleteBudget('${b.id}')">
+
+                                ลบ
+
+                            </button>
+
+                        </div>
+
+
+                        <div class="goal-money">
+
+                            ใช้ไป
+                            ${money(used)}
+                            /
+                            ${money(b.amount)}
+
+                        </div>
+
+
+                        <div class="progress">
+
+                            <span
+                                style="
+                                width:${percent}%;
+                                ${
+                                    percent>=100
+                                    ? "background:#ff5c7a;"
+                                    : ""
+                                }">
+
+                            </span>
+
+                        </div>
+
+
+                        <div
+                            style="
+                            margin-top:7px;
+                            font-size:11px;
+                            color:${
+                                percent>=100
+                                ? "var(--red)"
+                                : "var(--muted)"
+                            }">
+
+                            ${
+                                percent>=100
+                                ? "เกินงบประมาณ"
+                                : percent.toFixed(0)+"% ของงบ"
+                            }
+
+                        </div>
+
+                    </div>
+
+                    `;
+
+                }
+            )
+            .join("");
+
+}
+
+
+function deleteBudget(id){
+
+    budgets =
+        budgets.filter(
+            x=>x.id!==id
+        );
+
+
+    saveData();
+
+    renderBudgets();
+
+}
+
+
+/* =====================================================
+   CALENDAR
+===================================================== */
+
+function renderCalendar(){
+
+    const value =
+        document
+            .getElementById(
+                "calendarMonth"
+            )
+            .value;
+
+
+    if(!value)return;
+
+
+    const [
+        year,
+        month
+    ] =
+        value
+            .split("-")
+            .map(Number);
+
+
+    const first =
+        new Date(
+            year,
+            month-1,
+            1
+        );
+
+
+    const last =
+        new Date(
+            year,
+            month,
+            0
+        );
+
+
+    const start =
+        first.getDay();
+
+
+    const names=[
+        "อา",
+        "จ",
+        "อ",
+        "พ",
+        "พฤ",
+        "ศ",
+        "ส"
+    ];
+
+
+    let html="";
+
+
+    names.forEach(
+        n=>{
+
+            html += `
+
+            <div
+                style="
+                text-align:center;
+                color:var(--muted);
+                padding:8px">
+
+                ${n}
+
+            </div>
+
+            `;
+
+        }
+    );
+
+
+    for(
+        let i=0;
+        i<start;
+        i++
+    ){
+
+        html += `<div></div>`;
+
+    }
+
+
+    for(
+        let d=1;
+        d<=last.getDate();
+        d++
+    ){
+
+        const date =
+            `${year}-${String(month)
+                .padStart(2,"0")}-${String(d)
+                .padStart(2,"0")}`;
+
+
+        const list =
+            transactions.filter(
+                x=>x.date===date
+            );
+
+
+        const income =
+            list
+                .filter(
+                    x=>x.type==="income"
+                )
+                .reduce(
+                    (s,x)=>
+                    s+x.amount,
+                    0
+                );
+
+
+        const expense =
+            list
+                .filter(
+                    x=>x.type==="expense"
+                )
+                .reduce(
+                    (s,x)=>
+                    s+x.amount,
+                    0
+                );
+
+
+        html += `
+
+        <div class="day">
+
+            <div class="day-number">
+                ${d}
+            </div>
+
+            ${
+                income
+                ? `
+                <div class="day-income">
+                    +${money(income)}
+                </div>
+                `
+                : ""
+            }
+
+
+            ${
+                expense
+                ? `
+                <div class="day-expense">
+                    -${money(expense)}
+                </div>
+                `
+                : ""
+            }
+
+        </div>
+
+        `;
+
+    }
+
+
+    document
+        .getElementById(
+            "calendarGrid"
+        )
+        .innerHTML =
+        html;
+
+}
+
+
+/* =====================================================
+   INTELLIGENCE
+===================================================== */
+
+function renderInsights(){
+
+    const container =
+        document.getElementById(
+            "insights"
+        );
+
+
+    if(!transactions.length){
+
+        container.innerHTML =
+            emptyState(
+                "brain",
+                "ยังไม่มีข้อมูลสำหรับวิเคราะห์",
+                "เพิ่มรายรับและรายจ่ายเพื่อให้ FINX วิเคราะห์"
+            );
+
+        lucide.createIcons();
+
+        return;
+
+    }
+
+
+    const income =
+        transactions
+            .filter(
+                x=>x.type==="income"
+            )
+            .reduce(
+                (s,x)=>
+                s+x.amount,
+                0
+            );
+
+
+    const expense =
+        transactions
+            .filter(
+                x=>x.type==="expense"
+            )
+            .reduce(
+                (s,x)=>
+                s+x.amount,
+                0
+            );
+
+
+    const ratio =
+        income
+        ? expense/income*100
+        : 100;
+
+
+    const tips=[];
+
+
+    if(ratio>80){
+
+        tips.push(
+            "⚠️ รายจ่ายค่อนข้างสูงเมื่อเทียบกับรายรับ"
+        );
+
+    }else{
+
+        tips.push(
+            "✅ สัดส่วนรายจ่ายต่อรายรับอยู่ในระดับที่ดี"
+        );
+
+    }
+
+
+    if(income>expense){
+
+        tips.push(
+            "💰 คุณมีเงินเหลือหลังหักรายจ่าย"
+        );
+
+    }else{
+
+        tips.push(
+            "📉 ควรตรวจสอบรายจ่ายและวางแผนงบประมาณ"
+        );
+
+    }
+
+
+    const expenses =
+        transactions.filter(
+            x=>x.type==="expense"
+        );
+
+
+    const map={};
+
+
+    expenses.forEach(
+        x=>{
+
+            map[x.category] =
+                (map[x.category]||0)+
+                x.amount;
+
+        }
+    );
+
+
+    const top =
+        Object.entries(map)
+            .sort(
+                (a,b)=>
+                b[1]-a[1]
+            )[0];
+
+
+    if(top){
+
+        tips.push(
+            `📊 หมวดที่ใช้จ่ายสูงสุดตอนนี้คือ ${top[0]}`
+        );
+
+    }
+
+
+    container.innerHTML =
+        tips
+            .map(
+                t=>`
+
+                <div class="notification">
+
+                    <strong>
+                        FINX วิเคราะห์
+                    </strong>
+
+                    <div>
+                        ${escapeHTML(t)}
+                    </div>
+
+                </div>
+
+                `
+            )
+            .join("");
+
+
+    const score =
+        calculateScore(
+            income,
+            expense
+        );
+
+
+    document
+        .getElementById(
+            "score2"
+        )
+        .textContent =
+        score;
+
+
+    document
+        .getElementById(
+            "scoreText2"
+        )
+        .textContent =
+        scoreText(score);
+
+}
+
+
+/* =====================================================
+   NOTIFICATIONS
+===================================================== */
+
+function renderNotifications(){
+
+    const list =
+        document.getElementById(
+            "notificationList"
+        );
+
+
+    const notifications=[];
+
+
+    budgets.forEach(
+        b=>{
+
+            const used =
+                transactions
+                    .filter(
+                        x=>
+                        x.type==="expense" &&
+                        x.category===b.category
+                    )
+                    .reduce(
+                        (s,x)=>
+                        s+x.amount,
+                        0
+                    );
+
+
+            if(used>=b.amount){
+
+                notifications.push({
+
+                    title:
+                        "⚠️ แจ้งเตือนงบประมาณ",
+
+                    text:
+                        `งบหมวด ${b.category} ถูกใช้เกินหรือครบแล้ว`
+
+                });
+
+            }else if(
+                used>=b.amount*.8
+            ){
+
+                notifications.push({
+
+                    title:
+                        "🔔 เตือนงบประมาณ",
+
+                    text:
+                        `งบหมวด ${b.category} ใกล้ถึงขีดจำกัด`
+
+                });
+
+            }
+
+        }
+    );
+
+
+    if(!notifications.length){
+
+        list.innerHTML =
+            emptyState(
+                "bell",
+                "ยังไม่มีการแจ้งเตือน",
+                "การแจ้งเตือนจะแสดงเมื่อมีเหตุการณ์สำคัญ"
+            );
+
+        lucide.createIcons();
+
+        return;
+
+    }
+
+
+    list.innerHTML =
+        notifications
+            .map(
+                n=>`
+
+                <div class="notification">
+
+                    <strong>
+                        ${escapeHTML(n.title)}
+                    </strong>
+
+                    <div>
+                        ${escapeHTML(n.text)}
+                    </div>
+
+                </div>
+
+                `
+            )
+            .join("");
+
+}
+
+
+function showNotifications(){
+
+    goPage(
+        "notification"
+    );
+
+
+    document
+        .querySelectorAll(
+            ".nav-btn"
+        )
+        .forEach(
+            b=>
+            b.classList.toggle(
+                "active",
+                b.dataset.page==="notification"
+            )
+        );
+
+}
+
+
+/* =====================================================
+   THEME
+===================================================== */
+
+const themes={
+
+    cyber:{
+        accent:"#00d9ff",
+        accent2:"#6c5ce7",
+        border:"#203b59"
+    },
+
+    premium:{
+        accent:"#d4af37",
+        accent2:"#8b6914",
+        border:"#51421e"
+    },
+
+    fresh:{
+        accent:"#20e3a2",
+        accent2:"#0ea5a4",
+        border:"#1c544a"
+    },
+
+    sunset:{
+        accent:"#ff9966",
+        accent2:"#ff5e62",
+        border:"#5c302b"
+    },
+
+    purple:{
+        accent:"#a855f7",
+        accent2:"#6366f1",
+        border:"#40336b"
+    }
+
+};
+
+
+function changeTheme(name){
+
+    const theme =
+        themes[name];
+
+
+    if(!theme)return;
+
+
+    document.documentElement.style.setProperty(
+        "--accent",
+        theme.accent
+    );
+
+
+    document.documentElement.style.setProperty(
+        "--accent2",
+        theme.accent2
+    );
+
+
+    document.documentElement.style.setProperty(
+        "--border",
+        theme.border
+    );
+
+
+    localStorage.setItem(
+        "tafinx_theme",
+        name
+    );
+
+
+    localStorage.setItem(
+        "tafinx_accent",
+        theme.accent
+    );
+
+
+    localStorage.setItem(
+        "tafinx_accent2",
+        theme.accent2
+    );
+
+
+    localStorage.setItem(
+        "tafinx_border",
+        theme.border
+    );
+
+
+    document
+        .querySelectorAll(
+            ".theme-option"
+        )
+        .forEach(
+            el=>{
+
+                el.classList.toggle(
+                    "active",
+                    el.dataset.theme===name
+                );
+
+            }
+        );
+
+
+    document
+        .getElementById(
+            "accentPicker"
+        )
+        .value =
+        theme.accent;
+
+
+    document
+        .getElementById(
+            "borderPicker"
+        )
+        .value =
+        theme.border;
+
+
+    renderCharts();
+
+
+    showToast(
+        "เปลี่ยนธีมแล้ว 🎨"
+    );
+
+}
+
+
+function customAccent(color){
+
+    document.documentElement.style.setProperty(
+        "--accent",
+        color
+    );
+
+
+    localStorage.setItem(
+        "tafinx_accent",
+        color
+    );
+
+}
+
+
+function customBorder(color){
+
+    document.documentElement.style.setProperty(
+        "--border",
+        color
+    );
+
+
+    localStorage.setItem(
+        "tafinx_border",
+        color
+    );
+
+}
+
+
+/* =====================================================
+   LIGHT MODE
+===================================================== */
+
+function applyLightMode(){
+
+    document.documentElement.style.setProperty(
+        "--bg",
+        "#eef4f9"
+    );
+
+    document.documentElement.style.setProperty(
+        "--bg2",
+        "#f7fbff"
+    );
+
+    document.documentElement.style.setProperty(
+        "--card",
+        "#ffffff"
+    );
+
+    document.documentElement.style.setProperty(
+        "--card2",
+        "#f3f7fb"
+    );
+
+    document.documentElement.style.setProperty(
+        "--text",
+        "#172235"
+    );
+
+    document.documentElement.style.setProperty(
+        "--muted",
+        "#64748b"
+    );
+
+}
+
+
+function applyDarkMode(){
+
+    document.documentElement.style.setProperty(
+        "--bg",
+        "#07111f"
+    );
+
+    document.documentElement.style.setProperty(
+        "--bg2",
+        "#0b1728"
+    );
+
+    document.documentElement.style.setProperty(
+        "--card",
+        "#101f33"
+    );
+
+    document.documentElement.style.setProperty(
+        "--card2",
+        "#13263d"
+    );
+
+    document.documentElement.style.setProperty(
+        "--text",
+        "#f5f8ff"
+    );
+
+    document.documentElement.style.setProperty(
+        "--muted",
+        "#91a4bb"
+    );
+
+}
+
+
+function toggleLightMode(){
+
+    const current =
+        localStorage.getItem(
+            "tafinx_light"
+        ) === "true";
+
+
+    if(current){
+
+        applyDarkMode();
+
+        localStorage.setItem(
+            "tafinx_light",
+            "false"
+        );
+
+
+        showToast(
+            "เปลี่ยนเป็นโหมดมืด 🌙"
+        );
+
+    }else{
+
+        applyLightMode();
+
+        localStorage.setItem(
+            "tafinx_light",
+            "true"
+        );
+
+
+        showToast(
+            "เปลี่ยนเป็นโหมดสว่าง ☀️"
+        );
+
+    }
+
+}
+
+
+/* =====================================================
+   RESET THEME
+===================================================== */
+
+function resetTheme(){
+
+    changeTheme(
+        "cyber"
+    );
+
+    applyDarkMode();
+
+
+    localStorage.setItem(
+        "tafinx_light",
+        "false"
+    );
+
+
+    showToast(
+        "รีเซ็ตธีมเรียบร้อยแล้ว"
+    );
+
+}
+
+
+/* =====================================================
+   LOAD THEME
+===================================================== */
+
+function loadTheme(){
+
+    const themeName =
+        localStorage.getItem(
+            "tafinx_theme"
+        ) || "cyber";
+
+
+    const theme =
+        themes[themeName];
+
+
+    if(theme){
+
+        document.documentElement.style.setProperty(
+            "--accent",
+            localStorage.getItem(
+                "tafinx_accent"
+            ) || theme.accent
+        );
+
+
+        document.documentElement.style.setProperty(
+            "--accent2",
+            localStorage.getItem(
+                "tafinx_accent2"
+            ) || theme.accent2
+        );
+
+
+        document.documentElement.style.setProperty(
+            "--border",
+            localStorage.getItem(
+                "tafinx_border"
+            ) || theme.border
+        );
+
+    }
+
+
+    if(
+        localStorage.getItem(
+            "tafinx_light"
+        ) === "true"
+    ){
+
+        applyLightMode();
+
+    }
+
+
+    setTimeout(
+        ()=>{
+
+            document
+                .querySelectorAll(
+                    ".theme-option"
+                )
+                .forEach(
+                    el=>{
+
+                        el.classList.toggle(
+                            "active",
+                            el.dataset.theme===themeName
+                        );
+
+                    }
+                );
+
+
+            const accent =
+                localStorage.getItem(
+                    "tafinx_accent"
+                );
+
+
+            const border =
+                localStorage.getItem(
+                    "tafinx_border"
+                );
+
+
+            if(accent){
+
+                document
+                    .getElementById(
+                        "accentPicker"
+                    )
+                    .value =
+                    accent;
+
+            }
+
+
+            if(border){
+
+                document
+                    .getElementById(
+                        "borderPicker"
+                    )
+                    .value =
+                    border;
+
+            }
+
+        },
+        100
+    );
+
+}
+
+
+/* =====================================================
+   EXPORT
+===================================================== */
+
+function exportCSV(){
+
+    if(!transactions.length){
+
+        showToast(
+            "ยังไม่มีข้อมูลสำหรับส่งออก"
+        );
+
+        return;
+
+    }
+
+
+    let csv =
+        "ประเภท,จำนวนเงิน,หมวดหมู่,วันที่,รายละเอียด\n";
+
+
+    transactions.forEach(
+        x=>{
+
+            csv +=
+                `"${x.type}",`+
+                `"${x.amount}",`+
+                `"${x.category}",`+
+                `"${x.date}",`+
+                `"${x.note || ""}"\n`;
+
+        }
+    );
+
+
+    downloadFile(
+        csv,
+        "ta-finx-transactions.csv",
+        "text/csv;charset=utf-8;"
+    );
+
+
+    showToast(
+        "ส่งออก CSV สำเร็จ"
+    );
+
+}
+
+
+function exportJSON(){
+
+    const data={
+
+        transactions,
+
+        goals,
+
+        budgets,
+
+        theme:
+            localStorage.getItem(
+                "tafinx_theme"
+            )
+
+    };
+
+
+    downloadFile(
+
+        JSON.stringify(
+            data,
+            null,
+            2
+        ),
+
+        "ta-finx-backup.json",
+
+        "application/json"
+
+    );
+
+
+    showToast(
+        "สำรองข้อมูลสำเร็จ"
+    );
+
+}
+
+
+function updateExportInfo(){
+
+    document
+        .getElementById(
+            "exportInfo"
+        )
+        .textContent =
+        `${transactions.length} รายการ`;
+
+}
+
+
+function downloadFile(
+    content,
+    filename,
+    type
+){
+
+    const blob =
+        new Blob(
+            ["\ufeff"+content],
+            {type}
+        );
+
+
+    const url =
+        URL.createObjectURL(
+            blob
+        );
+
+
+    const a =
+        document.createElement(
+            "a"
+        );
+
+
+    a.href=url;
+
+    a.download=filename;
+
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+
+    URL.revokeObjectURL(
+        url
+    );
+
+}
+
+
+/* =====================================================
+   UPDATE ALL
+===================================================== */
+
+function updateAll(){
+
+    updateDashboard();
+
+    renderTransactions();
+
+    updateAnalytics();
+
+    renderGoals();
+
+    renderBudgets();
+
+    renderCalendar();
+
+    renderInsights();
+
+    renderNotifications();
+
+    updateExportInfo();
+
+    lucide.createIcons();
+
+    saveData();
+
+}
+
+
+/* =====================================================
+   SAVE DATA
+===================================================== */
+
+function saveData(){
+
+    localStorage.setItem(
+        "tafinx_transactions",
+        JSON.stringify(
+            transactions
+        )
+    );
+
+
+    localStorage.setItem(
+        "tafinx_goals",
+        JSON.stringify(
+            goals
+        )
+    );
+
+
+    localStorage.setItem(
+        "tafinx_budgets",
+        JSON.stringify(
+            budgets
+        )
+    );
+
+}
+
+
+/* =====================================================
+   HELPERS
+===================================================== */
+
+function money(value){
+
+    return new Intl.NumberFormat(
+        "th-TH",
+        {
+
+            style:"currency",
+
+            currency:"THB"
+
+        }
+    ).format(
+        value || 0
+    );
+
+}
+
+
+function escapeHTML(str){
+
+    return String(
+        str ?? ""
+    )
+
+    .replace(
+        /&/g,
+        "&amp;"
+    )
+
+    .replace(
+        /</g,
+        "&lt;"
+    )
+
+    .replace(
+        />/g,
+        "&gt;"
+    )
+
+    .replace(
+        /"/g,
+        "&quot;"
+    )
+
+    .replace(
+        /'/g,
+        "&#039;"
+    );
+
+}
+
+
+function emptyState(
+    icon,
+    title,
+    text
+){
+
+    return `
+
+    <div class="empty">
+
+        <i data-lucide="${icon}"></i>
+
+        <h3>
+            ${escapeHTML(title)}
+        </h3>
+
+        <p>
+            ${escapeHTML(text)}
+        </p>
+
+    </div>
+
+    `;
+
+}
+
+
+function showToast(message){
+
+    const toast =
+        document.getElementById(
+            "toast"
+        );
+
+
+    toast.textContent =
+        message;
+
+
+    toast.classList.add(
+        "show"
+    );
+
+
+    setTimeout(
+        ()=>{
+
+            toast.classList.remove(
+                "show"
+            );
+
+        },
+        2500
+    );
+
+}
+
+
+/* =====================================================
+   ปิดหน้าต่างเมื่อคลิกด้านนอก
+===================================================== */
+
+document
+    .querySelectorAll(
+        ".modal"
+    )
+    .forEach(
+        modal=>{
+
+            modal.addEventListener(
+                "click",
+                e=>{
+
+                    if(
+                        e.target===modal
+                    ){
+
+                        modal.classList.remove(
+                            "show"
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+    );
+
+</script>
+
+</body>
+</html>
